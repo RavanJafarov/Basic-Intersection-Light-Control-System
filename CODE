@@ -1,0 +1,41 @@
+from pyfirmata import Arduino, util
+import time
+
+board = Arduino('COM3')  # Replace 'COM3' with your actual port
+it = util.Iterator(board)
+it.start()
+
+# Road A Pins: Red(13), Yellow(12), Green(11)
+A_red, A_yellow, A_green = board.digital[13], board.digital[12], board.digital[11]
+# Road B Pins: Red(10), Yellow(9), Green(8)
+B_red, B_yellow, B_green = board.digital[10], board.digital[9], board.digital[8]
+
+def clear_all():
+    for pin in [A_red, A_yellow, A_green, B_red, B_yellow, B_green]:
+        pin.write(0)
+
+try:
+    while True:
+        # Step 1: Both Yellow (Transition)
+        clear_all()
+        A_yellow.write(1); B_yellow.write(1)
+        time.sleep(2)
+        
+        # Step 2: Road A Green, Road B Red
+        clear_all()
+        A_green.write(1); B_red.write(1)
+        time.sleep(5)
+        
+        # Step 3: Both Yellow (Transition)
+        clear_all()
+        A_yellow.write(1); B_yellow.write(1)
+        time.sleep(2)
+        
+        # Step 4: Road B Green, Road A Red
+        clear_all()
+        B_green.write(1); A_red.write(1)
+        time.sleep(5)
+        
+except KeyboardInterrupt:
+    clear_all()
+    board.exit()
